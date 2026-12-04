@@ -202,9 +202,105 @@
       color: #F5F3EF;
       box-shadow: 0 0 16px rgba(212, 138, 59, 0.25);
     }
+
+    /* =========================================================
+       BI-DIRECTIONAL WINDOW & CARD SCROLL REVEAL SYSTEM (UP/DOWN)
+       ========================================================= */
+    #scroll-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #B86B22 0%, #D48A3B 50%, #F5D09C 100%);
+      box-shadow: 0 0 12px rgba(229, 169, 92, 0.85);
+      z-index: 60;
+      transition: width 0.08s linear;
+      pointer-events: none;
+    }
+
+    /* Base Scroll Window & Element States */
+    [data-scroll-window] {
+      position: relative;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+      will-change: transform, opacity;
+    }
+
+    [data-scroll-window].window-hidden-down {
+      opacity: 0.25;
+      transform: translateY(34px) scale(0.988);
+    }
+
+    [data-scroll-window].window-hidden-up {
+      opacity: 0.25;
+      transform: translateY(-34px) scale(0.988);
+    }
+
+    [data-scroll-window].window-in-view {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Individual Cards, Headers & Telemetry Tiles inside Windows */
+    .scroll-reveal {
+      opacity: 0;
+      transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.32s ease,
+        box-shadow 0.32s ease;
+      transition-delay: calc(var(--stagger-idx, 0) * 55ms);
+      will-change: transform, opacity;
+    }
+
+    .scroll-reveal.from-down {
+      transform: translateY(28px) scale(0.97);
+    }
+
+    .scroll-reveal.from-up {
+      transform: translateY(-28px) scale(0.97);
+    }
+
+    .scroll-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Kinetic Section Scanline Divider on Window Enter */
+    [data-scroll-window]::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 50%;
+      width: 0%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #E5A95C, transparent);
+      transform: translateX(-50%);
+      transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    [data-scroll-window].window-in-view::before {
+      width: 78%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      [data-scroll-window],
+      .scroll-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      #scroll-progress-bar {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-copper selection:text-obsidian">
+
+  <!-- TOP COPPER SCROLL PROGRESS BAR -->
+  <div id="scroll-progress-bar"></div>
 
   <!-- KINETIC INDUSTRIAL HTML5 CANVAS BACKGROUND -->
   <canvas id="engineering-canvas"></canvas>
@@ -222,12 +318,9 @@
             <span>DISPATCH ONLINE // CENTRAL LUZON & NEARBY REGIONS</span>
           </span>
           <span class="hidden md:inline text-bronze">|</span>
-          <span class="hidden md:inline text-offwhite/75">EST. 2019 • DESIGN • REWIND • REPAIR SPECIALIST</span>
+          <span id="active-window-telemetry" class="hidden md:inline text-copper-light">WINDOW: 00 // COMMAND HERO</span>
         </div>
         <div class="flex items-center gap-3 sm:gap-4">
-          <button type="button" onclick="openVercelModal()" class="px-2.5 py-0.5 rounded bg-copper/15 border border-copper/45 text-copper-light hover:bg-copper/25 transition uppercase tracking-wider text-[11px] flex items-center gap-1">
-            <span>▲ Vercel Deploy</span>
-          </button>
           <a href="tel:+639513282385" class="text-copper-light hover:text-white transition flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5 text-copper" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
             <span>OPS: +63 951 328 2385</span>
@@ -342,9 +435,6 @@
           <a href="#services" class="text-offwhite/80 hover:text-copper-light transition">11 Core Services</a>
           <a href="#industries" class="text-offwhite/80 hover:text-copper-light transition">Industries & Clients</a>
           <a href="#why-krj" class="text-offwhite/80 hover:text-copper-light transition">Why KRJ</a>
-          <button type="button" onclick="openVercelModal()" class="text-copper-light hover:text-white transition flex items-center gap-1">
-            <span>▲ Vercel</span>
-          </button>
           <a href="#dispatch" class="btn-copper font-bold px-5 py-2.5 rounded-lg text-xs tracking-widest uppercase shadow-copper">
             Request Consultation
           </a>
@@ -364,7 +454,6 @@
         <a href="#services" class="block py-2 text-offwhite/90 hover:text-copper-light mobile-nav-link">11 Engineering Services</a>
         <a href="#industries" class="block py-2 text-offwhite/90 hover:text-copper-light mobile-nav-link">Industries & Clients</a>
         <a href="#why-krj" class="block py-2 text-offwhite/90 hover:text-copper-light mobile-nav-link">Why Choose KRJ</a>
-        <button type="button" onclick="openVercelModal()" class="block w-full text-left py-2 text-copper-light hover:text-white">▲ Vercel Deployment Config</button>
         <a href="#dispatch" class="block text-center btn-copper font-bold py-3 rounded-lg mt-2 mobile-nav-link">Request Quote / Dispatch</a>
       </div>
     </header>
@@ -372,11 +461,11 @@
     <!-- ========================================================= -->
     <!-- 1. HERO SECTION — BESPOKE INDUSTRIAL-TECH COMMAND CENTER  -->
     <!-- ========================================================= -->
-    <section id="top" class="relative pt-12 pb-20 sm:pt-20 sm:pb-28 px-4 sm:px-8 overflow-hidden">
+    <section id="top" data-scroll-window data-window-label="00 // COMMAND HERO" class="relative pt-12 pb-20 sm:pt-20 sm:pb-28 px-4 sm:px-8 overflow-hidden window-in-view">
       <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
         <!-- Left Column: Headline, Value Proposition & Dual CTAs -->
-        <div class="lg:col-span-7 space-y-6">
+        <div class="lg:col-span-7 space-y-6 scroll-reveal from-down is-visible" style="--stagger-idx: 0;">
           <div class="inline-flex flex-wrap items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-charcoal/90 border border-copper/40 text-copper-light font-mono text-xs tracking-widest uppercase shadow-copper">
             <span class="w-2 h-2 rounded-full bg-copper beacon-dot"></span>
             <span>KRJ ENGINEERING SERVICES • DESIGN • REWIND • REPAIR SPECIALIST • EST. 2019</span>
@@ -438,7 +527,7 @@
         </div>
 
         <!-- Right Column: Interactive Precision Emblem & Live Schematic Diagnostics Card -->
-        <div class="lg:col-span-5">
+        <div class="lg:col-span-5 scroll-reveal from-down is-visible" style="--stagger-idx: 2;">
           <div class="metal-panel rounded-2xl p-6 sm:p-8 relative overflow-hidden schematic-pattern">
             <!-- Top Schematic Bar -->
             <div class="flex items-center justify-between border-b border-copper/25 pb-3 mb-6 font-mono text-xs">
@@ -607,9 +696,9 @@
     <!-- ========================================================= -->
     <!-- 2. ABOUT US & INTERACTIVE CORPORATE PILLARS               -->
     <!-- ========================================================= -->
-    <section id="about" class="py-20 px-4 sm:px-8 border-t border-copper/20 bg-charcoal/40">
+    <section id="about" data-scroll-window data-window-label="01 // ABOUT & MISSION" class="py-20 px-4 sm:px-8 border-t border-copper/20 bg-charcoal/40">
       <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        <div class="lg:col-span-6 space-y-5">
+        <div class="lg:col-span-6 space-y-5 scroll-reveal" style="--stagger-idx: 0;">
           <div class="inline-flex items-center gap-2 font-mono text-xs tracking-widest text-copper uppercase">
             <span class="w-8 h-[1px] bg-copper"></span>
             <span>01 // ABOUT KRJ ENGINEERING SERVICES</span>
@@ -630,7 +719,7 @@
           </div>
         </div>
 
-        <div class="lg:col-span-6 metal-panel rounded-2xl p-6 sm:p-8">
+        <div class="lg:col-span-6 metal-panel rounded-2xl p-6 sm:p-8 scroll-reveal" style="--stagger-idx: 2;">
           <div class="flex flex-wrap gap-2 mb-6">
             <button type="button" id="tab-mission" onclick="switchPillar('mission')" class="pillar-tab px-4 py-2 rounded-lg font-mono text-xs uppercase tracking-wider bg-copper text-obsidian font-bold transition">
               Our Mission
@@ -656,10 +745,10 @@
     <!-- ========================================================= -->
     <!-- 3. INTERACTIVE 11-CATEGORY SERVICES EXPLORER              -->
     <!-- ========================================================= -->
-    <section id="services" class="py-24 px-4 sm:px-8 border-t border-copper/20">
+    <section id="services" data-scroll-window data-window-label="02 // 11 CORE SERVICES" class="py-24 px-4 sm:px-8 border-t border-copper/20">
       <div class="max-w-7xl mx-auto">
         <!-- Section Header -->
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 scroll-reveal" style="--stagger-idx: 0;">
           <div>
             <div class="inline-flex items-center gap-2 font-mono text-xs tracking-widest text-copper uppercase mb-2">
               <span class="w-8 h-[1px] bg-copper"></span>
@@ -718,9 +807,9 @@
     <!-- ========================================================= -->
     <!-- 4. WHY CHOOSE KRJ — 6 ENGINEERING ADVANTAGE PILLARS       -->
     <!-- ========================================================= -->
-    <section id="why-krj" class="py-20 px-4 sm:px-8 border-t border-copper/20 bg-charcoal/50">
+    <section id="why-krj" data-scroll-window data-window-label="03 // WHY CHOOSE KRJ" class="py-20 px-4 sm:px-8 border-t border-copper/20 bg-charcoal/50">
       <div class="max-w-7xl mx-auto">
-        <div class="text-center max-w-3xl mx-auto mb-14">
+        <div class="text-center max-w-3xl mx-auto mb-14 scroll-reveal" style="--stagger-idx: 0;">
           <div class="inline-flex items-center gap-2 font-mono text-xs tracking-widest text-copper uppercase mb-2">
             <span>03 // OPERATIONAL BENCHMARK</span>
           </div>
@@ -733,7 +822,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div class="metal-panel rounded-2xl p-6 group">
+          <div class="metal-panel rounded-2xl p-6 group scroll-reveal" style="--stagger-idx: 1;">
             <div class="w-12 h-12 rounded-xl bg-copper/15 border border-copper/40 flex items-center justify-center text-copper-light mb-4 group-hover:scale-110 transition">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
             </div>
@@ -741,7 +830,7 @@
             <p class="text-sm text-offwhite/70 mt-2 leading-relaxed">Field-tested electrical engineers, master rewinders, and mechanical specialists equipped for complex industrial diagnostics.</p>
           </div>
 
-          <div class="metal-panel rounded-2xl p-6 group">
+          <div class="metal-panel rounded-2xl p-6 group scroll-reveal" style="--stagger-idx: 2;">
             <div class="w-12 h-12 rounded-xl bg-copper/15 border border-copper/40 flex items-center justify-center text-copper-light mb-4 group-hover:scale-110 transition">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
             </div>
@@ -749,7 +838,7 @@
             <p class="text-sm text-offwhite/70 mt-2 leading-relaxed">Rapid mobilization across Central Luzon and nearby regions to minimize production downtime and resolve critical faults.</p>
           </div>
 
-          <div class="metal-panel rounded-2xl p-6 group">
+          <div class="metal-panel rounded-2xl p-6 group scroll-reveal" style="--stagger-idx: 3;">
             <div class="w-12 h-12 rounded-xl bg-copper/15 border border-copper/40 flex items-center justify-center text-copper-light mb-4 group-hover:scale-110 transition">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
             </div>
@@ -757,7 +846,7 @@
             <p class="text-sm text-offwhite/70 mt-2 leading-relaxed">Strict adherence to electrical code standards, signed megger/insulation test reports, and zero-incident safety protocols.</p>
           </div>
 
-          <div class="metal-panel rounded-2xl p-6 group">
+          <div class="metal-panel rounded-2xl p-6 group scroll-reveal" style="--stagger-idx: 4;">
             <div class="w-12 h-12 rounded-xl bg-copper/15 border border-copper/40 flex items-center justify-center text-copper-light mb-4 group-hover:scale-110 transition">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </div>
@@ -765,7 +854,7 @@
             <p class="text-sm text-offwhite/70 mt-2 leading-relaxed">Value-engineered repairs, precision motor rewinding, and preventive programs that extend asset life without inflated overhead.</p>
           </div>
 
-          <div class="metal-panel rounded-2xl p-6 group">
+          <div class="metal-panel rounded-2xl p-6 group scroll-reveal" style="--stagger-idx: 5;">
             <div class="w-12 h-12 rounded-xl bg-copper/15 border border-copper/40 flex items-center justify-center text-copper-light mb-4 group-hover:scale-110 transition">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
             </div>
@@ -773,7 +862,7 @@
             <p class="text-sm text-offwhite/70 mt-2 leading-relaxed">Trusted by leading conglomerates, power utilities, cold storage facilities, malls, and national food brands.</p>
           </div>
 
-          <div class="metal-panel rounded-2xl p-6 group">
+          <div class="metal-panel rounded-2xl p-6 group scroll-reveal" style="--stagger-idx: 6;">
             <div class="w-12 h-12 rounded-xl bg-copper/15 border border-copper/40 flex items-center justify-center text-copper-light mb-4 group-hover:scale-110 transition">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/></svg>
             </div>
@@ -787,24 +876,26 @@
     <!-- ========================================================= -->
     <!-- 5. INDUSTRIES WE SERVE & SELECTED CLIENTS SHOWCASE        -->
     <!-- ========================================================= -->
-    <section id="industries" class="py-24 px-4 sm:px-8 border-t border-copper/20">
+    <section id="industries" data-scroll-window data-window-label="04 // INDUSTRIES & CLIENTS" class="py-24 px-4 sm:px-8 border-t border-copper/20">
       <div class="max-w-7xl mx-auto space-y-16">
 
         <!-- Industries Grid -->
         <div>
-          <div class="inline-flex items-center gap-2 font-mono text-xs tracking-widest text-copper uppercase mb-2">
-            <span class="w-8 h-[1px] bg-copper"></span>
-            <span>04 // SECTOR COVERAGE</span>
+          <div class="scroll-reveal" style="--stagger-idx: 0;">
+            <div class="inline-flex items-center gap-2 font-mono text-xs tracking-widest text-copper uppercase mb-2">
+              <span class="w-8 h-[1px] bg-copper"></span>
+              <span>04 // SECTOR COVERAGE</span>
+            </div>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl uppercase mb-8">
+              INDUSTRIES <span class="text-copper-gradient">WE SERVE</span>
+            </h2>
           </div>
-          <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl uppercase mb-8">
-            INDUSTRIES <span class="text-copper-gradient">WE SERVE</span>
-          </h2>
 
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4" id="industries-grid"></div>
         </div>
 
         <!-- Selected Clients Showcase -->
-        <div class="metal-panel rounded-2xl p-6 sm:p-10 relative overflow-hidden">
+        <div class="metal-panel rounded-2xl p-6 sm:p-10 relative overflow-hidden scroll-reveal" style="--stagger-idx: 1;">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-copper/25">
             <div>
               <span class="font-mono text-xs text-copper uppercase tracking-widest">VERIFIED PORTFOLIO</span>
@@ -837,23 +928,25 @@
     <!-- ========================================================= -->
     <!-- 6. TECHNICAL CONSULTATION, QUOTE CONFIGURATOR & DISPATCH  -->
     <!-- ========================================================= -->
-    <section id="dispatch" class="py-24 px-4 sm:px-8 border-t border-copper/25 bg-charcoal/60">
+    <section id="dispatch" data-scroll-window data-window-label="05 // DISPATCH & QUOTE" class="py-24 px-4 sm:px-8 border-t border-copper/25 bg-charcoal/60">
       <div class="max-w-7xl mx-auto">
-        <div class="inline-flex items-center gap-2 font-mono text-xs tracking-widest text-copper uppercase mb-2">
-          <span class="w-8 h-[1px] bg-copper"></span>
-          <span>05 // ENGINEERING DISPATCH & QUOTE TERMINAL</span>
+        <div class="scroll-reveal" style="--stagger-idx: 0;">
+          <div class="inline-flex items-center gap-2 font-mono text-xs tracking-widest text-copper uppercase mb-2">
+            <span class="w-8 h-[1px] bg-copper"></span>
+            <span>05 // ENGINEERING DISPATCH & QUOTE TERMINAL</span>
+          </div>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl uppercase mb-4">
+            INITIATE TECHNICAL <span class="text-copper-gradient">CONSULTATION</span>
+          </h2>
+          <p class="text-offwhite/75 max-w-2xl mb-12 text-sm sm:text-base">
+            Configure your project scope below to generate an instant structured engineering work-order summary, or connect directly with our Operations Manager and Proprietor.
+          </p>
         </div>
-        <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl uppercase mb-4">
-          INITIATE TECHNICAL <span class="text-copper-gradient">CONSULTATION</span>
-        </h2>
-        <p class="text-offwhite/75 max-w-2xl mb-12 text-sm sm:text-base">
-          Configure your project scope below to generate an instant structured engineering work-order summary, or connect directly with our Operations Manager and Proprietor.
-        </p>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
           <!-- Left 7 Cols: Interactive Work-Order & Quote Configurator -->
-          <div class="lg:col-span-7 metal-panel rounded-2xl p-6 sm:p-8">
+          <div class="lg:col-span-7 metal-panel rounded-2xl p-6 sm:p-8 scroll-reveal" style="--stagger-idx: 1;">
             <form id="quote-form" class="space-y-6">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -934,7 +1027,7 @@
           </div>
 
           <!-- Right 5 Cols: Direct Executive Leadership & Contact Cards -->
-          <div class="lg:col-span-5 space-y-6">
+          <div class="lg:col-span-5 space-y-6 scroll-reveal" style="--stagger-idx: 2;">
             <div class="metal-panel rounded-2xl p-6 sm:p-8 schematic-pattern">
               <div class="font-mono text-xs text-copper uppercase tracking-widest mb-1">DIRECT COMMAND CONTACTS</div>
               <h3 class="font-display font-bold text-2xl uppercase text-offwhite mb-6">Leadership & Dispatch Lines</h3>
@@ -986,11 +1079,6 @@
                   <span class="text-copper-light">Signed Megger & Insulation Reports</span>
                 </div>
               </div>
-
-              <!-- Quick Vercel Deployment Trigger -->
-              <button type="button" onclick="openVercelModal()" class="mt-6 w-full py-3 px-4 rounded-xl bg-obsidian hover:bg-graphite border border-copper/40 text-copper-light font-mono text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
-                <span>▲ View Vercel Static Config & CLI Steps</span>
-              </button>
             </div>
           </div>
         </div>
@@ -998,7 +1086,7 @@
     </section>
 
     <!-- FOOTER -->
-    <footer class="bg-obsidian border-t border-copper/25 py-12 px-4 sm:px-8 mt-auto">
+    <footer data-scroll-window data-window-label="06 // CORPORATE FOOTER" class="bg-obsidian border-t border-copper/25 py-12 px-4 sm:px-8 mt-auto">
       <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
         <div class="flex items-center gap-3.5">
           <div class="w-12 h-12 rounded-full border border-copper/60 flex items-center justify-center bg-charcoal p-0.5 shadow-copper">
@@ -1074,61 +1162,6 @@
         <button type="button" id="modal-quote-btn" class="btn-copper font-display font-bold px-6 py-3 rounded-xl text-xs uppercase tracking-widest">
           Add To Project Quote →
         </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- VERCEL DEPLOYMENT & VERCEL.JSON CONFIGURATION MODAL       -->
-  <!-- ========================================================= -->
-  <div id="vercel-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-    <div class="metal-panel rounded-2xl max-w-2xl w-full p-6 sm:p-8 relative border border-copper-light/50 shadow-copper-lg max-h-[90vh] overflow-y-auto">
-      <button type="button" onclick="closeVercelModal()" aria-label="Close Vercel modal" class="absolute top-5 right-5 w-9 h-9 rounded-lg bg-obsidian border border-copper/40 text-offwhite hover:text-copper-light flex items-center justify-center transition">
-        ✕
-      </button>
-
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-copper/20 border border-copper/40 font-mono text-xs text-copper-light uppercase mb-3">
-        <span>▲ VERCEL STATIC DEPLOYMENT</span>
-      </div>
-      <h3 class="font-display font-bold text-2xl sm:text-3xl uppercase text-offwhite">
-        Deploy KRJ Engineering to <span class="text-copper-gradient">Vercel</span>
-      </h3>
-      <p class="text-sm text-offwhite/75 mt-2 leading-relaxed">
-        Save this file as <code class="text-copper-light font-mono">index.html</code> in your project root alongside the <code class="text-copper-light font-mono">vercel.json</code> configuration below for zero-build static hosting and clean routing.
-      </p>
-
-      <div class="mt-5">
-        <div class="flex items-center justify-between mb-2">
-          <span class="font-mono text-xs text-copper uppercase">vercel.json</span>
-          <button type="button" onclick="copyVercelJson()" class="px-3 py-1 rounded bg-copper/20 hover:bg-copper/35 border border-copper text-copper-light font-mono text-xs transition">
-            Copy vercel.json
-          </button>
-        </div>
-        <pre id="vercel-json-code" class="font-mono text-xs text-offwhite/90 bg-obsidian p-4 rounded-xl border border-copper/30 overflow-x-auto leading-relaxed">{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true,
-  "trailingSlash": false,
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
-      ]
-    }
-  ],
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
-  ]
-}</pre>
-        <div id="vercel-copy-feedback" class="hidden mt-2 text-xs font-mono text-emerald-400">Copied vercel.json to clipboard!</div>
-      </div>
-
-      <div class="mt-6 p-4 rounded-xl bg-obsidian/80 border border-copper/25 space-y-2 font-mono text-xs text-offwhite/85">
-        <div class="text-copper-light font-semibold uppercase">CLI Quick Deploy Steps:</div>
-        <div>1. Place <span class="text-offwhite">index.html</span> and <span class="text-offwhite">vercel.json</span> in a folder.</div>
-        <div>2. Run <span class="text-copper-light">npx vercel</span> to preview or <span class="text-copper-light">npx vercel --prod</span> for production.</div>
       </div>
     </div>
   </div>
@@ -1378,8 +1411,8 @@
       }
 
       emptyState.classList.add('hidden');
-      grid.innerHTML = filtered.map(service => `
-        <article class="metal-panel rounded-2xl p-6 flex flex-col justify-between group cursor-pointer" onclick="openServiceModal('${service.id}')">
+      grid.innerHTML = filtered.map((service, idx) => `
+        <article class="metal-panel rounded-2xl p-6 flex flex-col justify-between group cursor-pointer scroll-reveal" style="--stagger-idx: ${idx % 6};" onclick="openServiceModal('${service.id}')">
           <div>
             <div class="flex items-center justify-between gap-3 mb-4">
               <span class="font-mono text-xs px-2.5 py-1 rounded bg-obsidian border border-copper/35 text-copper-light">
@@ -1410,12 +1443,13 @@
           </div>
         </article>
       `).join('');
+      if (typeof refreshScrollRevealObservers === 'function') refreshScrollRevealObservers();
     }
 
     function renderIndustries() {
       const container = document.getElementById('industries-grid');
       container.innerHTML = INDUSTRIES_DATA.map((industry, idx) => `
-        <div class="metal-panel rounded-xl p-4 flex items-center gap-3 group">
+        <div class="metal-panel rounded-xl p-4 flex items-center gap-3 group scroll-reveal" style="--stagger-idx: ${idx % 4};">
           <span class="font-mono text-xs text-copper font-bold px-2 py-1 rounded bg-obsidian border border-copper/30">
             ${String(idx + 1).padStart(2, '0')}
           </span>
@@ -1424,6 +1458,7 @@
           </span>
         </div>
       `).join('');
+      if (typeof refreshScrollRevealObservers === 'function') refreshScrollRevealObservers();
     }
 
     function renderClients(sectorFilter = 'all') {
@@ -1445,8 +1480,8 @@
         ? CLIENTS_DATA
         : CLIENTS_DATA.filter(c => c.sector === sectorFilter);
 
-      grid.innerHTML = filteredClients.map(client => `
-        <div class="p-3.5 rounded-xl bg-obsidian/80 border border-copper/20 hover:border-copper/60 transition flex items-center justify-between gap-2">
+      grid.innerHTML = filteredClients.map((client, idx) => `
+        <div class="p-3.5 rounded-xl bg-obsidian/80 border border-copper/20 hover:border-copper/60 transition flex items-center justify-between gap-2 scroll-reveal" style="--stagger-idx: ${idx % 4};">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-2 h-2 rounded-full bg-copper flex-shrink-0"></span>
             <span class="font-display font-semibold text-sm text-offwhite truncate">${client.name}</span>
@@ -1454,6 +1489,7 @@
           <span class="font-mono text-[10px] text-bronze uppercase flex-shrink-0">${client.sector.split(' ')[0]}</span>
         </div>
       `).join('');
+      if (typeof refreshScrollRevealObservers === 'function') refreshScrollRevealObservers();
     }
 
     function renderQuoteServiceCheckboxes() {
@@ -1541,20 +1577,6 @@
       modal.classList.remove('flex');
     }
 
-    /* Vercel Modal Open/Close & Clipboard Copy */
-    function openVercelModal() {
-      mobileMenu.classList.add('hidden');
-      const modal = document.getElementById('vercel-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeVercelModal() {
-      const modal = document.getElementById('vercel-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
     function copyToClipboardFallback(text, feedbackElId) {
       const tempArea = document.createElement('textarea');
       tempArea.value = text;
@@ -1568,11 +1590,6 @@
         feedback.classList.remove('hidden');
         setTimeout(() => feedback.classList.add('hidden'), 3500);
       }
-    }
-
-    function copyVercelJson() {
-      const text = document.getElementById('vercel-json-code').textContent;
-      copyToClipboardFallback(text, 'vercel-copy-feedback');
     }
 
     function jumpToService(category) {
@@ -1689,7 +1706,98 @@
     });
 
     /* =========================================================================
-       3. KINETIC HTML5 CANVAS ENGINE (INTERLOCKING GEARS + LIVE CIRCUIT PULSES)
+       3. BI-DIRECTIONAL SCROLL REVEAL & WINDOW TELEMETRY ENGINE (UP & DOWN)
+       ========================================================================= */
+    let currentScrollDirection = 'down';
+    let lastKnownScrollY = window.scrollY || 0;
+    let elementRevealObserver = null;
+    let windowRevealObserver = null;
+
+    function initBiDirectionalScrollEffects() {
+      const progressBar = document.getElementById('scroll-progress-bar');
+      const telemetryLabel = document.getElementById('active-window-telemetry');
+
+      window.addEventListener('scroll', () => {
+        const currentY = window.scrollY || 0;
+        if (currentY > lastKnownScrollY + 2) {
+          currentScrollDirection = 'down';
+        } else if (currentY < lastKnownScrollY - 2) {
+          currentScrollDirection = 'up';
+        }
+        lastKnownScrollY = currentY;
+
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (currentY / docHeight) * 100)) : 0;
+        if (progressBar) {
+          progressBar.style.width = `${pct}%`;
+        }
+      }, { passive: true });
+
+      windowRevealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          const el = entry.target;
+          if (entry.isIntersecting) {
+            el.classList.remove('window-hidden-down', 'window-hidden-up');
+            el.classList.add('window-in-view');
+            const label = el.dataset.windowLabel;
+            if (label && telemetryLabel) {
+              telemetryLabel.textContent = `WINDOW: ${label}`;
+            }
+          } else {
+            el.classList.remove('window-in-view');
+            if (currentScrollDirection === 'down') {
+              el.classList.remove('window-hidden-down');
+              el.classList.add('window-hidden-up');
+            } else {
+              el.classList.remove('window-hidden-up');
+              el.classList.add('window-hidden-down');
+            }
+          }
+        });
+      }, {
+        threshold: 0.12,
+        rootMargin: '-40px 0px -40px 0px'
+      });
+
+      document.querySelectorAll('[data-scroll-window]').forEach((win) => {
+        windowRevealObserver.observe(win);
+      });
+
+      elementRevealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          const el = entry.target;
+          if (entry.isIntersecting) {
+            el.classList.remove('from-down', 'from-up');
+            el.classList.add(currentScrollDirection === 'down' ? 'from-down' : 'from-up');
+            requestAnimationFrame(() => {
+              el.classList.add('is-visible');
+            });
+          } else {
+            el.classList.remove('is-visible', 'from-down', 'from-up');
+            el.classList.add(currentScrollDirection === 'down' ? 'from-up' : 'from-down');
+          }
+        });
+      }, {
+        threshold: 0.08,
+        rootMargin: '0px 0px -30px 0px'
+      });
+
+      refreshScrollRevealObservers();
+    }
+
+    function refreshScrollRevealObservers() {
+      if (!elementRevealObserver) return;
+      document.querySelectorAll('.scroll-reveal').forEach((el) => {
+        if (!el.dataset.revealBound) {
+          el.classList.add('from-down');
+          elementRevealObserver.observe(el);
+          el.dataset.revealBound = 'true';
+        }
+      });
+    }
+
+    /* =========================================================================
+       4. KINETIC HTML5 CANVAS ENGINE (INTERLOCKING GEARS + LIVE CIRCUIT PULSES)
        ========================================================================= */
     function initKineticEngineeringCanvas() {
       const canvas = document.getElementById('engineering-canvas');
@@ -1936,6 +2044,7 @@
       renderIndustries();
       renderClients('all');
       renderQuoteServiceCheckboxes();
+      initBiDirectionalScrollEffects();
       initKineticEngineeringCanvas();
     });
   </script>
